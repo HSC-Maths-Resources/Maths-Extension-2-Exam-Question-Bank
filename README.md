@@ -4,7 +4,7 @@ A searchable bank of HSC Mathematics Extension 2 questions with worked solutions
 
 ## Using the table
 - **Filter** by topic, subtopic, syllabus content and difficulty using the dropdowns at the top.
-- **Difficulty** runs from 1 (easier) to 3 (harder) and is based on where the question appears in the paper.
+- **Difficulty** ranges from Foundation, Intermediate and Advanced, and is based on where the question appears in the paper.
 - **Similar questions:** each question type shows up to 4 examples. Click "More questions like this" to see the rest of that type, then use ← Back to return.
 - The first visit downloads all the images (about 250 MB), so give it a moment to load.
 
