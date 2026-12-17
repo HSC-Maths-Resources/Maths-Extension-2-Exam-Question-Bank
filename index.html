@@ -121,6 +121,21 @@ function render(){
 }
 ['exam','course','keep','grp'].forEach(id=>$(id).addEventListener('change',render));
 $('list').addEventListener('click', e=>{ const b=e.target.closest('.more'); if(b) showMore(b.dataset.g); });
+// "Copy image" button on hover: copies the image as a PNG on white (Word/Docs can't paste WebP data images)
+(function(){
+  const b=document.createElement('button');b.textContent='Copy image';
+  b.style.cssText='position:absolute;display:none;z-index:30;font:12px sans-serif;padding:3px 10px;border:1px solid #888;border-radius:4px;background:#fff;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)';
+  document.body.appendChild(b);let cur=null,hide=null;
+  function place(im){const r=im.getBoundingClientRect();b.style.left=(window.scrollX+r.right-b.offsetWidth-6)+'px';b.style.top=(window.scrollY+r.top+6)+'px';}
+  document.addEventListener('mouseover',e=>{const im=e.target.closest&&e.target.closest('.card img');
+    if(im&&im.naturalWidth){cur=im;clearTimeout(hide);b.textContent='Copy image';b.style.display='block';place(im);}
+    else if(e.target!==b){clearTimeout(hide);hide=setTimeout(()=>{b.style.display='none';},300);}});
+  function png(im){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);return new Promise(res=>c.toBlob(res,'image/png'));}
+  b.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();if(!cur)return;const im=cur;const blob=await png(im);
+    try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);b.textContent='Copied';}
+    catch(err){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(im.alt||'question').replace(/[^A-Za-z0-9]+/g,'_')+'.png';document.body.appendChild(a);a.click();a.remove();b.textContent='Saved as PNG';}
+    setTimeout(()=>{b.textContent='Copy image';},1500);});
+})();
 
 let IMGN=0;const IMGT=33;
 (function(){const st=document.createElement('div');st.style.cssText='position:fixed;bottom:8px;right:8px;background:#222;color:#fff;padding:4px 10px;border-radius:6px;font:13px sans-serif';st.textContent='Loading images 0/'+IMGT;document.body.appendChild(st);let t=null;for(let i=0;i<IMGT;i++)fetch('batch'+(i<4?1:Math.floor((i-4)/5)+2)+'/c'+i+'.json').then(r=>r.json()).then(d=>{Object.assign(IMG,d);IMGN++;st.textContent='Loading images '+IMGN+'/'+IMGT;if(IMGN===IMGT)st.remove();clearTimeout(t);t=setTimeout(render,150);}).catch(()=>{st.textContent='Some images failed to load';});})();
